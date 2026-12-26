@@ -1,0 +1,50 @@
+:root{--orange:#f77f00;--green:#009e60;--deep:#063d2a;--bg:#f5f5f7;--card:#fff;--text:#1d1d1f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);letter-spacing:-.01em}
+.splash{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:var(--deep);animation:out .6s 2s forwards}
+.splash s{position:absolute;top:0;bottom:0;width:33.4%;animation:band 1.1s cubic-bezier(.8,0,.2,1) both}
+.splash s:nth-child(1){left:0;background:var(--orange)}
+.splash s:nth-child(2){left:33.3%;background:#fff;animation-delay:.12s}
+.splash s:nth-child(3){right:0;background:var(--green);animation-delay:.24s}
+.splash img{position:relative;width:min(70vw,320px);border-radius:48px;background:#fff;box-shadow:0 30px 80px #0004;animation:pop 1s .7s cubic-bezier(.2,1.5,.4,1) both}
+.login{min-height:100dvh;display:grid;place-items:center;padding:20px;overflow:hidden;background:var(--deep);position:relative;isolation:isolate}
+.login::before{content:"";position:absolute;inset:-50%;z-index:-1;background:conic-gradient(var(--deep),var(--orange),var(--deep),var(--green),var(--deep));filter:blur(70px);animation:spin 18s linear infinite}
+.card{background:#fff;width:min(100%,420px);padding:32px;border-radius:32px;text-align:center;box-shadow:0 30px 80px #0005;animation:rise .9s 2.1s both cubic-bezier(.2,.9,.2,1)}
+.card img{width:220px;max-width:100%}
+h1{font-size:1.7rem;line-height:1.15;margin:8px 0 24px}
+h2{font-size:1.2rem;margin-bottom:12px}
+button{font:inherit;font-weight:600;border:0;border-radius:99px;padding:11px 20px;background:var(--deep);color:#fff;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;transition:transform .2s,filter .2s}
+button:hover{filter:brightness(1.2)}button:active{transform:scale(.95)}button:disabled{opacity:.5}
+.card button{width:100%;background:var(--bg);color:var(--text)}
+.secure{margin-top:18px;font-size:.85rem;color:#666}
+.app{max-width:960px;margin:auto;padding:0 16px 48px}
+header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:12px 0;background:#f5f5f7cc;backdrop-filter:blur(20px) saturate(180%)}
+header img{width:52px;height:52px;border-radius:14px}header div{flex:1;min-width:0}
+small{display:block;color:#6e6e73}
+section{margin-top:28px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stats div{background:var(--card);border-radius:24px;padding:22px;animation:rise .6s both}
+.stats strong{display:block;font-size:1.7rem;margin-top:8px;font-variant-numeric:tabular-nums}
+.stats .main{grid-column:1/-1;color:#fff;background:linear-gradient(120deg,var(--deep),var(--green),var(--deep));background-size:200%;animation:flow 8s ease infinite alternate}
+.main strong{font-size:clamp(2rem,8vw,3.6rem)}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+form{display:grid;gap:10px;align-content:start;background:var(--card);padding:20px;border-radius:24px}
+input,select{font:inherit;width:100%;padding:12px;border:1px solid #d2d2d7;border-radius:12px;background:#fff}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+ul{list-style:none;background:var(--card);border-radius:24px;padding:0 18px;margin-top:12px}
+li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid #eee}
+li div{flex:1;min-width:180px}li svg{font-size:1.5rem}em{font-style:normal;font-weight:600}
+i{display:block;height:6px;border-radius:9px;background:#eee;margin-top:8px;overflow:hidden}
+i span{display:block;height:100%;background:linear-gradient(90deg,var(--orange),var(--green));animation:grow 1.2s both}
+.green{color:#007a4a}.orange{color:#a85600}
+@keyframes band{from{transform:translateY(100%)}}
+@keyframes pop{from{opacity:0;transform:scale(.3) rotate(-12deg)}}
+@keyframes out{to{opacity:0;transform:scale(1.15);visibility:hidden}}
+@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.96)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flow{to{background-position:100%}}
+@keyframes grow{from{width:0}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.splash{display:none!important}}
+.remind{background:var(--card);border:2px solid var(--orange);border-radius:24px;padding:22px;text-align:center}
+.remind img{width:min(100%,240px);margin-top:16px;border-radius:16px}
+li a{color:var(--deep);font-weight:600}

@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null && request.auth.token.email_verified == true; }
+    function me() { return request.auth.token.email; }
+    function root() { return signed() && me() == 'inforoijd@gmail.com'; }
+    function admin() { return root() || (signed() && exists(/databases/$(database)/documents/admins/$(me()))); }
+    function money(v) { return v is int && v > 0 && v <= 100000000; }
+
+    function moved(due, before, after, t) {
+      return t.dueId == due && after - before == ('cancels' in t ? -t.amount : t.amount);
+    }
+    function validCancel(id, d) {
+      let o = get(/databases/$(database)/documents/transactions/$(d.cancels)).data;
+      return id == 'annul_' + d.cancels && !('cancels' in o) && d.amount == o.amount
+        && d.type == o.type && d.get('dueId', '') == o.get('dueId', '');
+    }
+
+    match /admins/{email} {
+      allow read: if admin() || (signed() && me() == email);
+      allow write: if root();
+    }
+    match /members/{email} {
+      allow read: if admin() || (signed() && me() == email);
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['name', 'phone'])
+        && request.resource.data.phone.matches('^[0-9]{8,15}$')
+        && request.resource.data.name is string && request.resource.data.name.size() < 80;
+    }
+    match /dues/{id} {
+      allow read: if admin() || (signed() && resource.data.email == me());
+      allow create: if admin() && money(request.resource.data.amount) && request.resource.data.paid == 0;
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paid', 'lastTx'])
+        && request.resource.data.paid >= 0
+        && request.resource.data.paid <= resource.data.amount
+        && !exists(/databases/$(database)/documents/transactions/$(request.resource.data.lastTx))
+        && moved(id, resource.data.paid, request.resource.data.paid,
+             getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.lastTx)).data);
+    }
+    match /transactions/{id} {
+      allow read: if admin();
+      allow create: if admin() && money(request.resource.data.amount)
+        && request.resource.data.type in ['entree', 'sortie']
+        && request.resource.data.by == me()
+        && request.resource.data.at == request.time
+        && (!('cancels' in request.resource.data) || validCancel(id, request.resource.data))
+        && (!('dueId' in request.resource.data)
+            || getAfter(/databases/$(database)/documents/dues/$(request.resource.data.dueId)).data.lastTx == id);
+      // Journal inaltérable : ni modification ni suppression
+    }
+  }
+}
