@@ -48,3 +48,11 @@ i span{display:block;height:100%;background:linear-gradient(90deg,var(--orange),
 .remind{background:var(--card);border:2px solid var(--orange);border-radius:24px;padding:22px;text-align:center}
 .remind img{width:min(100%,240px);margin-top:16px;border-radius:16px}
 li a{color:var(--deep);font-weight:600}
+.journal .title{background:#ed7d31;color:#000;text-align:center;padding:10px}
+.scroll{overflow-x:auto;margin-bottom:12px}table{width:100%;border-collapse:collapse;background:#fff;min-width:600px}
+th,td{border:1px solid #222;padding:8px;text-align:left}thead th{background:#70ad47;text-align:center}
+.off td{text-decoration:line-through;color:#888}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.choices a{background:var(--card);border-radius:18px;padding:16px;text-align:center;text-decoration:none;color:var(--text)}.choices b{display:block;color:var(--deep)}
+.contact{position:fixed;right:16px;bottom:16px;z-index:5;background:var(--green);color:#fff;padding:12px 18px;border-radius:99px;font-weight:600;text-decoration:none}
+.app{padding-bottom:90px}
