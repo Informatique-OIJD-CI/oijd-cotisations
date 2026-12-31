@@ -17,7 +17,8 @@ service cloud.firestore {
     }
 
     function validMember(d) {
-      return d.keys().hasOnly(['name', 'phone']) && d.name is string && d.name.size() > 0
+      return d.keys().hasOnly(['name', 'phone', 'department'])
+        && d.get('department', '') is string && d.get('department', '').size() < 60 && d.name is string && d.name.size() > 0
         && d.name.size() < 80 && d.phone is string && d.phone.matches('^[0-9]{8,15}$');
     }
     function validDue(d) {

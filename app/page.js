@@ -22,6 +22,9 @@ const calendar = (d) => {
   return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Date limite OIJD : " + d.label)
     + `&dates=${d.deadline.replace(/-/g, "")}/${next.replace(/-/g, "")}`;
 };
+const DEPARTMENTS = ["Communication", "Administration", "Ressources humaines", "Finances", "Relations extérieures",
+  "Projets et programmes", "Formation et renforcement des capacités", "Juridique", "Protocole", "Suivi-évaluation",
+  "Partenariat et coopération", "Logistique", "Mobilisation et vie associative", "Relations institutionnelles", "Pas encore affecté"];
 const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
 
 function Amount({ value }) {
@@ -75,10 +78,12 @@ function Member({ user }) {
   const urgent = dues.filter(isDue);
   const next = dues.find((d) => d.paid < d.amount && d.deadline >= today());
   return <>
-    {urgent.length > 0 && <section className="remind" role="alert">
-      <h2>{fcfa(sum(urgent, (d) => d.amount - d.paid))} à régler</h2>
-      <p>{urgent.some(late) ? "Vous avez une cotisation en retard." : "La date limite approche."}</p>
-    </section>}
+    <section className="remind" role="status">
+      <h2>{!dues.length ? "Aucune cotisation attribuée pour le moment"
+        : urgent.length ? `Vous devez ${fcfa(sum(urgent, (d) => d.amount - d.paid))}` : "Vous êtes à jour"}</h2>
+      <p>{!dues.length ? "La trésorerie ne vous a pas encore attribué de cotisation. La mensualité est de " + fcfa(PRICE) + "."
+        : urgent.some(late) ? "Vous avez une cotisation en retard." : urgent.length ? "La date limite approche." : "Rien à payer dans les 7 prochains jours."}</p>
+    </section>
     <section className="stats">
       <div>Déjà payé<Amount value={sum(dues, (d) => d.paid)} /></div>
       <div>À régler maintenant<Amount value={sum(urgent, (d) => d.amount - d.paid)} /></div>
@@ -99,12 +104,14 @@ function Signup({ user, done }) {
     e.preventDefault();
     const v = Object.fromEntries(new FormData(e.currentTarget));
     const phone = v.phone.replace(/\D/g, "").replace(/^(?=\d{10}$)/, "225");
-    try { await setDoc(doc(db, "members", user.email), { name: v.name.trim(), phone }); done(); }
+    try { await setDoc(doc(db, "members", user.email), { name: v.name.trim(), phone, department: v.department.trim() }); done(); }
     catch { setError("Inscription impossible. Vérifiez votre numéro."); }
   }
   return <form onSubmit={save}><h2>Terminez votre inscription</h2>
     <input name="name" defaultValue={user.displayName?.slice(0, 79)} maxLength="79" placeholder="Nom et prénoms" required />
     <input name="phone" type="tel" placeholder="Numéro WhatsApp" required />
+    <select name="department" required defaultValue=""><option value="" disabled>Choisir le département</option>
+      {DEPARTMENTS.map((d) => <option key={d}>{d}</option>)}</select>
     <button>M’inscrire</button><p role="alert">{error}</p></form>;
 }
 
@@ -129,6 +136,7 @@ function Leader({ user }) {
   };
   const addMember = submit((v) => setDoc(doc(db, "members", v.email.trim().toLowerCase()), {
     name: v.name.trim(),
+    department: v.department.trim(),
     phone: v.phone.replace(/\D/g, "").replace(/^(?=\d{10}$)/, "225"),
   }));
   const addDue = submit(async (v) => {
@@ -207,6 +215,8 @@ function Leader({ user }) {
         <input name="name" placeholder="Nom et prénoms" maxLength="79" required />
         <input name="email" type="email" placeholder="Adresse Gmail" required />
         <input name="phone" type="tel" placeholder="Numéro WhatsApp" required />
+        <select name="department" required defaultValue=""><option value="" disabled>Choisir le département</option>
+      {DEPARTMENTS.map((d) => <option key={d}>{d}</option>)}</select>
         <button>Ajouter le membre</button></form>
       <form onSubmit={addDue}><h2>Cotisation mensuelle</h2>
         <select name="email"><option value="">Tous les membres</option>{members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
@@ -237,7 +247,7 @@ function Leader({ user }) {
       <button onClick={exportCsv}><LuDownload /> Exporter le journal</button>
     </section>
     <section><h2>Membres inscrits ({members.length})</h2>
-      <ul>{members.map((m) => <li key={m.id}><div><b>{m.name}</b><small>{m.id}</small></div>
+      <ul>{members.map((m) => <li key={m.id}><div><b>{m.name}</b><small>{m.department || "Département non renseigné"} · {m.id}</small></div>
         <button onClick={() => window.confirm(`Retirer ${m.name} ?`) && run(() => deleteDoc(doc(db, "members", m.id)))}>Retirer</button></li>)}</ul>
     </section>
   </>;
@@ -289,6 +299,9 @@ export default function Home() {
     </main> : <main className="app">
       <header><img src="/logo.png" alt="OIJD" /><div><b>{session.user.displayName}</b><small>{session.leader ? "Dirigeant" : "Membre"}</small></div>
         <button onClick={() => signOut(auth)}><LuLogOut /> Se déconnecter</button></header>
+      <details className="guide"><summary>Regarder le guide en vidéo</summary>
+        <video controls playsInline preload="none" src={session.leader ? "/guide-dirigeant.mp4" : "/guide-membre.mp4"} />
+      </details>
       {session.leader ? <Leader user={session.user} />
         : session.registered ? <Member user={session.user} />
         : <Signup user={session.user} done={() => setSession({ ...session, registered: true })} />}
